@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مشروع ديبلوكس - نظام المصروفات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a4d6d;
+            --primary-light: #2563a0;
+            --secondary: #d4a574;
+            --accent: #c7934a;
+            --bg-main: #f8f6f3;
+            --bg-card: #ffffff;
+            --text-dark: #1a2332;
+            --text-light: #5a6778;
+            --success: #2d8659;
+            --danger: #c84343;
+            --border: rgba(26, 77, 109, 0.1);
+            --shadow-sm: 0 2px 8px rgba(26, 77, 109, 0.08);
+            --shadow-md: 0 4px 16px rgba(26, 77, 109, 0.12);
+            --shadow-lg: 0 8px 32px rgba(26, 77, 109, 0.16);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(26, 77, 109, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(212, 165, 116, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 30px) scale(1.1); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 140px;
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(26, 77, 109, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-tab:active {
+            transform: translateY(0);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--secondary), var(--accent));
+            border-radius: 2px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: var(--danger);
+            margin-right: 0.25rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            color: var(--text-dark);
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 77, 109, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, white 0%, var(--bg-main) 100%);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1rem;
+            text-align: right;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: rgba(26, 77, 109, 0.02);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(45, 134, 89, 0.1);
+            color: var(--success);
+            border: 2px solid rgba(45, 134, 89, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(200, 67, 67, 0.1);
+            color: var(--danger);
+            border: 2px solid rgba(200, 67, 67, 0.3);
+        }
+
+        .alert-info {
+            background: rgba(26, 77, 109, 0.1);
+            color: var(--primary);
+            border: 2px solid rgba(26, 77, 109, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .nav-tabs {
+                gap: 0.25rem;
+                padding: 0.75rem;
+            }
+
+            .nav-tab {
+                min-width: 110px;
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        /* Row Actions */
+        .row-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-main);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>🏗️ مشروع ديبلوكس - حي السلام</h1>
+            <p class="subtitle">نظام إدارة المصروفات والدفعات</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('expense')">➕ تسجيل مصروف</button>
+            <button class="nav-tab" onclick="switchTab('payment')">💰 تسجيل دفعة</button>
+            <button class="nav-tab" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+            <button class="nav-tab" onclick="switchTab('history')">📋 السجل</button>
+        </nav>
+
+        <!-- Tab: تسجيل مصروف -->
+        <div id="expense-tab" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title">تسجيل مصروف جديد</h2>
+                <form id="expense-form">
+                    <div class="form-group">
+                        <label><span class="required">*</span>التاريخ</label>
+                        <input type="date" id="expense-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>التصنيف</label>
+                        <select id="expense-category" required onchange="updateExpenseBonds()">
+                            <option value="">اختر التصنيف</option>
+                            <option value="عظم">عظم</option>
+                            <option value="تشطيبات">تشطيبات</option>
+                            <option value="كهرباء وسباكة">كهرباء وسباكة</option>
+                            <option value="دفاع مدني">دفاع مدني</option>
+                            <option value="مصاعد">مصاعد</option>
+                            <option value="إدارية">إدارية</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>البند</label>
+                        <select id="expense-bond" required>
+                            <option value="">اختر البند</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>وصف الصنف</label>
+                        <input type="text" id="expense-description" placeholder="مثال: حديد تسليح 16 مم" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>المبلغ (ريال)</label>
+                        <input type="number" id="expense-amount" placeholder="0" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea id="expense-notes" placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="expense-submit">
+                        <span>✓ حفظ المصروف</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab: تسجيل دفعة -->
+        <div id="payment-tab" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">تسجيل دفعة جديدة</h2>
+                <form id="payment-form">
+                    <div class="form-group">
+                        <label><span class="required">*</span>التاريخ</label>
+                        <input type="date" id="payment-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>التصنيف</label>
+                        <select id="payment-category" required onchange="updatePaymentBonds()">
+                            <option value="">اختر التصنيف</option>
+                            <option value="عظم">عظم</option>
+                            <option value="تشطيبات">تشطيبات</option>
+                            <option value="كهرباء وسباكة">كهرباء وسباكة</option>
+                            <option value="دفاع مدني">دفاع مدني</option>
+                            <option value="مصاعد">مصاعد</option>
+                            <option value="إدارية">إدارية</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>البند</label>
+                        <select id="payment-bond" required>
+                            <option value="">اختر البند</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>الجهة المدفوع لها</label>
+                        <input type="text" id="payment-to" placeholder="اسم المقاول أو المورّد" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><span class="required">*</span>مبلغ الدفعة (ريال)</label>
+                        <input type="number" id="payment-amount" placeholder="0" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم الفاتورة</label>
+                        <input type="text" id="payment-invoice" placeholder="INV-001">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea id="payment-notes" placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="payment-submit">
+                        <span>✓ حفظ الدفعة</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab: لوحة التحكم -->
+        <div id="dashboard-tab" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">ملخص المشروع</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">إجمالي المصروفات</div>
+                        <div class="stat-value" id="total-expenses">0 ريال</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">إجمالي الدفعات</div>
+                        <div class="stat-value success" id="total-payments">0 ريال</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">المتبقي</div>
+                        <div class="stat-value danger" id="remaining">0 ريال</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">التفاصيل حسب التصنيف</h2>
+                <div class="table-container">
+                    <table id="category-table">
+                        <thead>
+                            <tr>
+                                <th>التصنيف</th>
+                                <th>المصروفات</th>
+                                <th>الدفعات</th>
+                                <th>المتبقي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-tbody">
+                            <tr>
+                                <td colspan="4" class="empty-state">لا توجد بيانات بعد</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: السجل -->
+        <div id="history-tab" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">آخر العمليات</h2>
+                <div id="history-content">
+                    <p class="empty-state">لا توجد عمليات مسجلة بعد</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 مشروع ديبلوكس - حي السلام | جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script>
+        // Categories and Bonds mapping
+        const categoriesBonds = {
+            'عظم': ['متفرقات عظم', 'حديد', 'خرسانة'],
+            'تشطيبات': ['لياسة', 'بلاط', 'جبس', 'أبواب حديد', 'أبواب خشب', 'ألمونيوم', 'دهانات', 'تركيبات وواجهات'],
+            'كهرباء وسباكة': ['كهرباء', 'سباكة'],
+            'دفاع مدني': ['إطفاء', 'إنذار'],
+            'مصاعد': ['مصاعد'],
+            'إدارية': ['رواتب', 'مصاريف إدارية', 'متفرقات']
+        };
+
+        // Google Sheets Configuration
+        const SHEET_CONFIG = {
+            scriptUrl: 'https://script.google.com/macros/s/AKfycbxssZ6BQSSNzobg927uHG6Nf3uQ4qveKNDShocEGmj0CVpJg3b6Oy859dZ_ayFxKjTH/exec',
+            sheetId: 'YOUR_SHEET_ID_HERE'
+        };
+
+        // Set today's date as default
+        document.getElementById('expense-date').valueAsDate = new Date();
+        document.getElementById('payment-date').valueAsDate = new Date();
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Remove active from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Add active to selected tab
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Load data if dashboard or history
+            if (tabName === 'dashboard') {
+                loadDashboard();
+            } else if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Update bonds based on category
+        function updateExpenseBonds() {
+            const category = document.getElementById('expense-category').value;
+            const bondSelect = document.getElementById('expense-bond');
+            bondSelect.innerHTML = '<option value="">اختر البند</option>';
+            
+            if (category && categoriesBonds[category]) {
+                categoriesBonds[category].forEach(bond => {
+                    const option = document.createElement('option');
+                    option.value = bond;
+                    option.textContent = bond;
+                    bondSelect.appendChild(option);
+                });
+            }
+        }
+
+        function updatePaymentBonds() {
+            const category = document.getElementById('payment-category').value;
+            const bondSelect = document.getElementById('payment-bond');
+            bondSelect.innerHTML = '<option value="">اختر البند</option>';
+            
+            if (category && categoriesBonds[category]) {
+                categoriesBonds[category].forEach(bond => {
+                    const option = document.createElement('option');
+                    option.value = bond;
+                    option.textContent = bond;
+                    bondSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <span style="font-size: 1.5rem;">${type === 'success' ? '✓' : '⚠'}</span>
+                <span>${message}</span>
+            `;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+
+        // Handle expense form submission
+        document.getElementById('expense-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('expense-submit');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span><span>جاري الحفظ...</span>';
+
+            const data = {
+                type: 'expense',
+                date: document.getElementById('expense-date').value,
+                category: document.getElementById('expense-category').value,
+                bond: document.getElementById('expense-bond').value,
+                description: document.getElementById('expense-description').value,
+                amount: parseFloat(document.getElementById('expense-amount').value),
+                notes: document.getElementById('expense-notes').value
+            };
+
+            try {
+                // Save to Google Sheets
+                await saveToGoogleSheets(data);
+                
+                // Also save to local storage as backup
+                // saveToLocalStorage('expenses', data);
+                
+                showAlert('✓ تم حفظ المصروف بنجاح!', 'success');
+                e.target.reset();
+                document.getElementById('expense-date').valueAsDate = new Date();
+            } catch (error) {
+                showAlert('حدث خطأ أثناء الحفظ: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>✓ حفظ المصروف</span>';
+            }
+        });
+
+        // Handle payment form submission
+        document.getElementById('payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('payment-submit');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span><span>جاري الحفظ...</span>';
+
+            const data = {
+                type: 'payment',
+                date: document.getElementById('payment-date').value,
+                category: document.getElementById('payment-category').value,
+                bond: document.getElementById('payment-bond').value,
+                to: document.getElementById('payment-to').value,
+                amount: parseFloat(document.getElementById('payment-amount').value),
+                invoice: document.getElementById('payment-invoice').value,
+                notes: document.getElementById('payment-notes').value
+            };
+
+            try {
+                // Save to Google Sheets
+                await saveToGoogleSheets(data);
+                
+                // Also save to local storage as backup
+                // saveToLocalStorage('payments', data);
+                
+                showAlert('✓ تم حفظ الدفعة بنجاح!', 'success');
+                e.target.reset();
+                document.getElementById('payment-date').valueAsDate = new Date();
+            } catch (error) {
+                showAlert('حدث خطأ أثناء الحفظ: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>✓ حفظ الدفعة</span>';
+            }
+        });
+
+        // Local Storage helpers (for demo - replace with Google Sheets)
+        function saveToLocalStorage(type, data) {
+            const items = JSON.parse(localStorage.getItem(type) || '[]');
+            items.push({
+                ...data,
+                id: Date.now(),
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem(type, JSON.stringify(items));
+        }
+
+        function getFromLocalStorage(type) {
+            return JSON.parse(localStorage.getItem(type) || '[]');
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('ar-SA', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(amount) + ' ريال';
+        }
+
+        // Load dashboard
+        function loadDashboard() {
+            const expenses = getFromLocalStorage('expenses');
+            const payments = getFromLocalStorage('payments');
+
+            const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+            const totalPayments = payments.reduce((sum, item) => sum + item.amount, 0);
+            const remaining = totalExpenses - totalPayments;
+
+            document.getElementById('total-expenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('total-payments').textContent = formatCurrency(totalPayments);
+            document.getElementById('remaining').textContent = formatCurrency(remaining);
+
+            // Category breakdown
+            const categoryStats = {};
+            
+            expenses.forEach(exp => {
+                if (!categoryStats[exp.category]) {
+                    categoryStats[exp.category] = { expenses: 0, payments: 0 };
+                }
+                categoryStats[exp.category].expenses += exp.amount;
+            });
+
+            payments.forEach(pay => {
+                if (!categoryStats[pay.category]) {
+                    categoryStats[pay.category] = { expenses: 0, payments: 0 };
+                }
+                categoryStats[pay.category].payments += pay.amount;
+            });
+
+            const tbody = document.getElementById('category-tbody');
+            tbody.innerHTML = '';
+
+            if (Object.keys(categoryStats).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">لا توجد بيانات بعد</td></tr>';
+            } else {
+                Object.entries(categoryStats).forEach(([category, stats]) => {
+                    const remaining = stats.expenses - stats.payments;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${category}</strong></td>
+                        <td>${formatCurrency(stats.expenses)}</td>
+                        <td>${formatCurrency(stats.payments)}</td>
+                        <td><strong>${formatCurrency(remaining)}</strong></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Load history
+        function loadHistory() {
+            const expenses = getFromLocalStorage('expenses');
+            const payments = getFromLocalStorage('payments');
+            
+            const allItems = [
+                ...expenses.map(e => ({ ...e, displayType: 'مصروف' })),
+                ...payments.map(p => ({ ...p, displayType: 'دفعة' }))
+            ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const container = document.getElementById('history-content');
+            
+            if (allItems.length === 0) {
+                container.innerHTML = '<p class="empty-state">لا توجد عمليات مسجلة بعد</p>';
+                return;
+            }
+
+            container.innerHTML = allItems.slice(0, 20).map(item => `
+                <div class="card" style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.25rem;">
+                                ${item.displayType} • ${item.date} • ${item.category}
+                            </div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">
+                                ${item.description || item.to || item.bond}
+                            </div>
+                            ${item.notes ? `<div style="font-size: 0.9rem; color: var(--text-light);">${item.notes}</div>` : ''}
+                        </div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: ${item.type === 'expense' ? 'var(--danger)' : 'var(--success)'};">
+                            ${formatCurrency(item.amount)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Google Sheets Integration (placeholder - needs Apps Script setup)
+        async function saveToGoogleSheets(data) {
+            // This function would send data to Google Apps Script
+            // You need to create a Google Apps Script web app first
+            
+            const response = await fetch(SHEET_CONFIG.scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            return response;
+        }
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>
